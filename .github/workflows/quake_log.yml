@@ -1,0 +1,54 @@
+name: Seismic Activity Snapshot Logger
+
+on:
+  workflow_dispatch:
+    inputs:
+      state_input:
+        description: "State/province worldwide (include country for ambiguous names, e.g. Georgia, US)"
+        required: true
+        default: "California, United States"
+        type: string
+      days_back:
+        description: "Lookback window in days (1 to 365)"
+        required: true
+        default: "30"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  log-quake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest seismic snapshot
+        env:
+          STATE_INPUT: ${{ inputs.state_input }}
+          DAYS_BACK: ${{ inputs.days_back }}
+        run: python fetch_quake.py "$STATE_INPUT" "$DAYS_BACK"
+
+      - name: Commit and push telemetry files
+        env:
+          STATE_INPUT: ${{ inputs.state_input }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add quakes_log.csv state_bbox_cache.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: log seismic snapshot for ${STATE_INPUT}"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
