@@ -1,1 +1,2 @@
 timestamp_ist,state_input,days_back,bbox,event_id,magnitude,place,depth_km,event_ist,status
+2026-12-14 10:04:24 PM IST,"tokyo,japan",30,"20.21,35.90,135.85,154.21",us7000u63r,4.8,"211 km SSE of Tateyama, Japan",52.915,2026-12-14 02:26:37 PM IST,reviewed
